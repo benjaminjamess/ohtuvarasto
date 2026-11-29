@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warehouse inventory</title>
+  </head>
+  <body>
+    <main>
+      <h1>Warehouse inventory</h1>
+
+      {% if error %}
+        <p role="alert">{{ error }}</p>
+      {% endif %}
+
+      <section>
+        <h2>Create a warehouse</h2>
+        <form action="{{ url_for('create_warehouse') }}" method="post">
+          <label for="name">Name</label>
+          <input id="name" name="name" required>
+          <label for="capacity">Volume</label>
+          <input id="capacity" name="capacity" type="number" min="0" step="any" required>
+          <button type="submit">Create warehouse</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Warehouses</h2>
+        {% if warehouses %}
+          {% for warehouse in warehouses %}
+            <article>
+              <h3>{{ warehouse.name }}</h3>
+              <p>Balance: {{ warehouse.stock.saldo }}</p>
+              <p>Volume: {{ warehouse.stock.tilavuus }}</p>
+              <p>Available space: {{ warehouse.stock.paljonko_mahtuu() }}</p>
+              <form action="{{ url_for('update_stock', warehouse_id=warehouse.id, operation='add') }}" method="post">
+                <label for="add-{{ warehouse.id }}">Amount to add</label>
+                <input id="add-{{ warehouse.id }}" name="amount" type="number" min="0" step="any" required>
+                <button type="submit">Add stock</button>
+              </form>
+              <form action="{{ url_for('update_stock', warehouse_id=warehouse.id, operation='take') }}" method="post">
+                <label for="take-{{ warehouse.id }}">Amount to take</label>
+                <input id="take-{{ warehouse.id }}" name="amount" type="number" min="0" step="any" required>
+                <button type="submit">Take stock</button>
+              </form>
+            </article>
+          {% endfor %}
+        {% else %}
+          <p>No warehouses yet.</p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>
